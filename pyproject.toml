@@ -1,0 +1,13 @@
+[project]
+name = "video-song-tagger"
+version = "0.1.0"
+description = "Recognize background music in videos and rename files with song info"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dotenv>=0.9.9",
+    "ffmpeg-python>=0.2.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.33.0",
+    "shazamio>=0.8.1",
+]
