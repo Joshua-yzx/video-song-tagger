@@ -118,6 +118,11 @@ async def process_path(target: str):
 
     for video_path in video_files:
         print(f"处理: {os.path.basename(video_path)}")
+        name = os.path.splitext(os.path.basename(video_path))[0]
+        if "[" in name and "]" in name:
+            print(f"  跳过（文件名已包含歌曲信息）")
+            print()
+            continue
         try:
             song_info = await recognize_song(video_path)
             if song_info:
