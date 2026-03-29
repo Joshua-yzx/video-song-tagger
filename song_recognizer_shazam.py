@@ -44,21 +44,30 @@ def extract_audio_wav(video_path: str, duration: int = 20) -> str:
     return tmp.name
 
 
-async def recognize_song(video_path: str) -> dict | None:
+async def recognize_song(video_path: str, retries: int = 3, retry_delay: float = 5.0) -> dict | None:
     """识别视频中的歌曲，返回包含 title/artist 的字典，识别失败返回 None。"""
     print("  提取音频中...")
     wav_path = extract_audio_wav(video_path)
     try:
-        print("  识别中...")
         shazam = Shazam()
-        out = await shazam.recognize(wav_path)
-        track = out.get("track")
-        if not track:
-            print("  识别结果: 未找到歌曲")
-            return None
-        title = track.get("title", "").strip()
-        artist = track.get("subtitle", "").strip()
-        return {"title": title, "artists": artist}
+        for attempt in range(1, retries + 1):
+            try:
+                print(f"  识别中{'（第 ' + str(attempt) + ' 次尝试）' if attempt > 1 else ''}...")
+                out = await shazam.recognize(wav_path)
+                track = out.get("track")
+                if not track:
+                    print("  识别结果: 未找到歌曲")
+                    return None
+                title = track.get("title", "").strip()
+                artist = track.get("subtitle", "").strip()
+                return {"title": title, "artists": artist}
+            except Exception as e:
+                if attempt < retries:
+                    wait = retry_delay * attempt
+                    print(f"  连接失败，{wait:.0f} 秒后重试... ({e})")
+                    await asyncio.sleep(wait)
+                else:
+                    raise
     finally:
         os.unlink(wav_path)
 
